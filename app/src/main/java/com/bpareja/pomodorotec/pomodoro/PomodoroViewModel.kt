@@ -25,7 +25,6 @@ import android.content.ComponentName
 enum class Phase {
     FOCUS, BREAK
 }
-
 class PomodoroViewModel(application: Application) : AndroidViewModel(application) {
     init {
         instance = this
