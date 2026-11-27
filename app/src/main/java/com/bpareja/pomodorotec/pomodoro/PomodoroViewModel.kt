@@ -40,7 +40,7 @@ class PomodoroViewModel(application: Application) : AndroidViewModel(application
     private val context = getApplication<Application>().applicationContext
 
     // Estados observables (LiveData)
-    private val _timeLeft = MutableLiveData("25:00") // Tiempo mostrado en UI
+    private val _timeLeft = MutableLiveData("00:30") // Tiempo mostrado en UI
     val timeLeft: LiveData<String> = _timeLeft
 
     private val _isRunning = MutableLiveData(false) // Estado del timer
@@ -58,17 +58,17 @@ class PomodoroViewModel(application: Application) : AndroidViewModel(application
     // Variables de control del timer
     private var countDownTimer: CountDownTimer? = null
 
-    private var totalTimeInMillis: Long = 25 * 60 * 1000L // Tiempo total (25 min)
-    private var timeRemainingInMillis: Long = 25 * 60 * 1000L // Tiempo inicial para FOCUS
+    private var totalTimeInMillis: Long = 30 * 1000L // Tiempo total (30 seg para pruebas)
+    private var timeRemainingInMillis: Long = 30 * 1000L // Tiempo inicial para FOCUS
 
     // ----------- FUNCIONES PRINCIPALES ------------
 
     fun startFocusSession() {
         countDownTimer?.cancel()
         _currentPhase.value = Phase.FOCUS
-        timeRemainingInMillis = 25 * 60 * 1000L
+        timeRemainingInMillis = 30 * 1000L
         totalTimeInMillis = timeRemainingInMillis
-        _timeLeft.value = "25:00"
+        _timeLeft.value = "00:30"
         _progress.value = 0f
         _isSkipBreakButtonVisible.value = false
         showNotification("Inicio de Concentración", "La sesión de concentración ha comenzado.")
@@ -77,9 +77,9 @@ class PomodoroViewModel(application: Application) : AndroidViewModel(application
 
     private fun startBreakSession() {
         _currentPhase.value = Phase.BREAK
-        timeRemainingInMillis = 5 * 60 * 1000L
+        timeRemainingInMillis = 10 * 1000L
         totalTimeInMillis = timeRemainingInMillis
-        _timeLeft.value = "05:00"
+        _timeLeft.value = "00:10"
         _progress.value = 0f
         _isSkipBreakButtonVisible.value = true
         showNotification("Inicio de Descanso", "La sesión de descanso ha comenzado.")
@@ -140,9 +140,9 @@ class PomodoroViewModel(application: Application) : AndroidViewModel(application
         countDownTimer?.cancel()
         _isRunning.value = false
         _currentPhase.value = Phase.FOCUS
-        timeRemainingInMillis = 25 * 60 * 1000L
+        timeRemainingInMillis = 30 * 1000L
         totalTimeInMillis = timeRemainingInMillis
-        _timeLeft.value = "25:00"
+        _timeLeft.value = "00:30"
         _progress.value = 0f
         _isSkipBreakButtonVisible.value = false
         // Actualizar widget aquí también si quieres
@@ -156,7 +156,7 @@ class PomodoroViewModel(application: Application) : AndroidViewModel(application
         val prefs = context.getSharedPreferences("pomodoro_prefs", Context.MODE_PRIVATE)
         prefs.edit().apply {
             putString("phase", _currentPhase.value?.let { if (it == Phase.FOCUS) "Concentración" else "Descanso" } ?: "Concentración")
-            putString("timeLeft", _timeLeft.value ?: "25:00")
+            putString("timeLeft", _timeLeft.value ?: "00:30")
             putInt("progress", ((1f - (timeRemainingInMillis.toFloat() / totalTimeInMillis.toFloat())) * 100).toInt())
             apply()
         }
@@ -184,7 +184,7 @@ class PomodoroViewModel(application: Application) : AndroidViewModel(application
             Phase.BREAK -> "☕ ¡Momento de Descanso!"
             else -> title
         }
-        val formattedTime = _timeLeft.value?.let { if (it != "00:00") it else "Finalizado" } ?: "25:00"
+        val formattedTime = _timeLeft.value?.let { if (it != "00:00") it else "Finalizado" } ?: "00:30"
         val customMessage = when (_currentPhase.value) {
             Phase.FOCUS -> "⏰ Restan $formattedTime\n💪 ¡Mantén el enfoque!"
             Phase.BREAK -> "⏰ Restan $formattedTime\n🧘‍♂️ ¡Relájate unos minutos!"
